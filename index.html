@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nacho Flores – Floristería Premium · Abrera</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black:   #080806;
+  --deep:    #0d0d0a;
+  --panel:   #141410;
+  --carbon:  #1a1a14;
+  --green:   #2d5016;
+  --green2:  #3d6b1e;
+  --sage:    #7a9c5a;
+  --sage2:   #9aba72;
+  --blush:   #e8c4b8;
+  --blush2:  #f0d4ca;
+  --rose:    #c4506a;
+  --rose2:   #e06080;
+  --cream:   #f5f0e8;
+  --gold:    #c8a84a;
+  --gold2:   #e0c060;
+  --text:    #d8d4c8;
+  --muted:   rgba(216,212,200,0.4);
+  --border:  rgba(122,156,90,0.12);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family:'Jost',sans-serif;
+  background:var(--black);
+  color:var(--text);
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width:3px; }
+::-webkit-scrollbar-track { background:var(--black); }
+::-webkit-scrollbar-thumb { background:var(--sage); }
+
+/* ── CURSOR ── */
+#cur { position:fixed; width:8px; height:8px; background:var(--sage2); border-radius:50%; pointer-events:none; z-index:99999; transform:translate(-50%,-50%); transition:transform 0.15s, background 0.3s; }
+#cur-r { position:fixed; width:36px; height:36px; border:1px solid rgba(122,156,90,0.5); border-radius:50%; pointer-events:none; z-index:99998; transform:translate(-50%,-50%); transition:transform 0.4s ease, width 0.3s, height 0.3s; }
+
+/* ── LOADER ── */
+#loader {
+  position:fixed; inset:0; z-index:9999;
+  background:var(--deep);
+  display:flex; align-items:center; justify-content:center;
+  flex-direction:column; gap:28px;
+  transition:opacity 1.2s ease, visibility 1.2s;
+}
+#loader.out { opacity:0; visibility:hidden; pointer-events:none; }
+
+.loader-flowers {
+  font-size:52px;
+  animation:bloom 1.5s ease-in-out infinite alternate;
+  filter:drop-shadow(0 0 20px rgba(122,156,90,0.4));
+}
+@keyframes bloom {
+  from { transform:scale(0.85) rotate(-5deg); opacity:0.6; }
+  to   { transform:scale(1.05) rotate(5deg); opacity:1; }
+}
+.loader-name {
+  font-family:'Playfair Display',serif;
+  font-size:36px; font-weight:400;
+  color:transparent; -webkit-text-stroke:1px var(--sage);
+  letter-spacing:0.2em; text-transform:uppercase;
+  animation:nameReveal 1s 0.5s ease forwards;
+}
+@keyframes nameReveal {
+  to { color:var(--sage2); -webkit-text-stroke:1px transparent; }
+}
+.loader-bar { width:200px; height:1px; background:rgba(122,156,90,0.15); overflow:hidden; }
+.loader-fill { height:100%; background:linear-gradient(90deg,var(--sage),var(--sage2)); animation:fill 2s ease forwards; }
+@keyframes fill { from{width:0} to{width:100%} }
+
+/* ── NAV ── */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:500;
+  display:flex; justify-content:space-between; align-items:center;
+  padding:24px 64px;
+  transition:all 0.5s;
+}
+nav.sticky {
+  background:rgba(8,8,6,0.95);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:16px 64px;
+}
+.nav-logo {
+  font-family:'Playfair Display',serif;
+  font-size:20px; font-weight:400; font-style:italic;
+  color:#fff; letter-spacing:0.05em;
+  display:flex; flex-direction:column; line-height:1.2;
+}
+.nav-logo strong { font-style:normal; font-weight:700; color:var(--sage2); }
+.nav-logo .tagline { font-size:9px; font-style:normal; font-weight:300; letter-spacing:0.3em; text-transform:uppercase; color:var(--muted); margin-top:2px; }
+nav ul { list-style:none; display:flex; gap:36px; align-items:center; }
+nav a { text-decoration:none; color:var(--muted); font-size:11px; font-weight:400; letter-spacing:0.18em; text-transform:uppercase; transition:color 0.3s; }
+nav a:hover { color:var(--sage2); }
+.nav-cta {
+  border:1px solid rgba(122,156,90,0.4) !important;
+  color:var(--sage2) !important;
+  padding:9px 24px;
+  transition:all 0.3s !important;
+}
+.nav-cta:hover { background:var(--sage) !important; color:#fff !important; border-color:var(--sage) !important; }
+
+/* ── HERO ── */
+#hero {
+  min-height:100vh;
+  display:grid; grid-template-columns:1fr 1fr;
+  position:relative; overflow:hidden;
+}
+
+/* Floating petals */
+.petal {
+  position:absolute; pointer-events:none;
+  font-size:clamp(16px,2vw,28px);
+  animation:petalFall linear infinite;
+  opacity:0;
+}
+@keyframes petalFall {
+  0%   { opacity:0; transform:translateY(-60px) rotate(0deg); }
+  10%  { opacity:0.7; }
+  90%  { opacity:0.4; }
+  100% { opacity:0; transform:translateY(110vh) rotate(720deg) translateX(40px); }
+}
+
+.hero-left {
+  background:var(--deep);
+  padding:140px 64px 80px;
+  display:flex; flex-direction:column; justify-content:center;
+  position:relative; z-index:1; overflow:hidden;
+}
+.hero-left::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse at 10% 80%, rgba(45,80,22,0.2) 0%, transparent 60%);
+  pointer-events:none;
+}
+
+.hero-eyebrow {
+  display:flex; align-items:center; gap:12px;
+  margin-bottom:36px;
+  opacity:0; animation:fadeUp 0.8s 0.8s ease forwards;
+}
+.eyebrow-dot { width:6px; height:6px; background:var(--sage2); border-radius:50%; animation:dotPulse 2s ease-in-out infinite; }
+@keyframes dotPulse { 0%,100%{transform:scale(1); opacity:1} 50%{transform:scale(1.6); opacity:0.5} }
+.eyebrow-txt { font-size:10px; font-weight:400; letter-spacing:0.28em; text-transform:uppercase; color:var(--sage2); }
+
+.hero-title {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(64px,8vw,110px);
+  line-height:0.9; letter-spacing:-0.02em;
+  margin-bottom:24px;
+}
+.ht1 { display:block; font-weight:400; font-style:italic; color:rgba(255,255,255,0.35); opacity:0; transform:translateY(30px); animation:upIn 0.9s 1s cubic-bezier(0.16,1,0.3,1) forwards; }
+.ht2 { display:block; font-weight:700; color:#fff; opacity:0; transform:translateY(30px); animation:upIn 0.9s 1.1s cubic-bezier(0.16,1,0.3,1) forwards; }
+.ht3 { display:block; font-weight:400; font-style:italic; background:linear-gradient(90deg,var(--sage),var(--sage2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; opacity:0; transform:translateY(30px); animation:upIn 0.9s 1.2s cubic-bezier(0.16,1,0.3,1) forwards; }
+@keyframes upIn { to{opacity:1;transform:translateY(0)} }
+
+.hero-sub {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(15px,1.5vw,19px); font-style:italic; font-weight:300;
+  color:var(--muted); max-width:400px; line-height:1.8;
+  margin-bottom:48px;
+  opacity:0; animation:fadeUp 0.8s 1.5s ease forwards;
+}
+
+.hero-rating {
+  display:inline-flex; align-items:center; gap:14px;
+  background:rgba(122,156,90,0.08); border:1px solid rgba(122,156,90,0.2);
+  padding:14px 24px; margin-bottom:48px;
+  opacity:0; animation:fadeUp 0.8s 1.7s ease forwards;
+}
+.stars-lg { color:var(--gold2); font-size:16px; letter-spacing:3px; }
+.rating-n { font-family:'Playfair Display',serif; font-size:36px; font-weight:700; color:var(--gold2); line-height:1; }
+.rating-detail { font-size:11px; color:var(--muted); letter-spacing:0.08em; line-height:1.5; }
+
+.hero-btns {
+  display:flex; gap:14px;
+  opacity:0; animation:fadeUp 0.8s 1.9s ease forwards;
+}
+.btn-green {
+  background:var(--sage); color:#fff;
+  padding:15px 36px; font-size:11px; font-weight:500;
+  letter-spacing:0.2em; text-transform:uppercase;
+  text-decoration:none; transition:all 0.35s;
+  position:relative; overflow:hidden;
+  display:inline-flex; align-items:center; gap:8px;
+}
+.btn-green::before { content:''; position:absolute; inset:0; background:var(--green2); transform:translateX(-101%); transition:transform 0.4s; }
+.btn-green span { position:relative; z-index:1; }
+.btn-green:hover::before { transform:translateX(0); }
+.btn-green:hover { transform:translateY(-3px); box-shadow:0 12px 32px rgba(61,107,30,0.4); }
+.btn-outline {
+  border:1px solid rgba(122,156,90,0.35); color:var(--sage2);
+  padding:15px 36px; font-size:11px; font-weight:400;
+  letter-spacing:0.2em; text-transform:uppercase;
+  text-decoration:none; transition:all 0.3s;
+}
+.btn-outline:hover { border-color:var(--sage2); color:var(--sage2); transform:translateY(-3px); background:rgba(122,156,90,0.06); }
+
+/* Hero right */
+.hero-right {
+  background:var(--panel);
+  position:relative; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+.hero-right::before {
+  content:''; position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse at 60% 30%, rgba(45,80,22,0.15) 0%, transparent 55%),
+    radial-gradient(ellipse at 20% 80%, rgba(196,80,106,0.08) 0%, transparent 50%);
+}
+.hr-big {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(120px,16vw,200px);
+  font-weight:900; font-style:italic;
+  color:rgba(122,156,90,0.06);
+  line-height:1; user-select:none;
+  position:relative; z-index:1;
+  text-align:center;
+  animation:fadeIn 2s 2s ease both;
+}
+.hr-badge {
+  position:absolute; bottom:56px; left:56px;
+  background:var(--carbon); border:1px solid var(--border);
+  padding:22px 28px; z-index:2;
+  animation:fadeUp 0.8s 2.2s ease both;
+}
+.hb-num { font-family:'Playfair Display',serif; font-size:40px; font-weight:700; color:var(--sage2); line-height:1; }
+.hb-txt { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.12em; margin-top:4px; }
+
+.hr-badge2 {
+  position:absolute; top:56px; right:56px;
+  background:var(--rose); padding:14px 20px; z-index:2;
+  animation:fadeUp 0.8s 2.4s ease both; text-align:center;
+}
+.hb2-txt { font-size:9px; font-weight:500; letter-spacing:0.15em; text-transform:uppercase; color:rgba(255,255,255,0.8); }
+.hb2-val { font-family:'Playfair Display',serif; font-size:18px; font-weight:700; color:#fff; margin-top:2px; }
+
+.scroll-line-wrap {
+  position:absolute; bottom:40px; left:50%; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  font-size:9px; letter-spacing:0.28em; text-transform:uppercase; color:var(--muted);
+  animation:fadeUp 1s 2.8s ease both;
+}
+.scroll-ln { width:1px; height:48px; background:linear-gradient(to bottom,var(--sage),transparent); animation:scl 2s ease-in-out infinite; }
+@keyframes scl { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(0.3)} }
+
+/* ── MARQUEE ── */
+.marquee {
+  background:var(--green);
+  overflow:hidden; padding:14px 0;
+}
+.mq-track { display:flex; width:max-content; animation:mq 28s linear infinite; }
+.mq-item { font-family:'Playfair Display',serif; font-style:italic; font-size:15px; color:rgba(255,255,255,0.75); padding:0 28px; white-space:nowrap; letter-spacing:0.04em; }
+.mq-sep { color:rgba(255,255,255,0.25); }
+@keyframes mq { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* ── SECTIONS BASE ── */
+section { padding:120px 64px; }
+.s-tag { font-size:10px; font-weight:400; letter-spacing:0.3em; text-transform:uppercase; color:var(--sage2); display:flex; align-items:center; gap:14px; margin-bottom:16px; }
+.s-tag::before { content:''; width:28px; height:1px; background:var(--sage); }
+.s-h { font-family:'Playfair Display',serif; font-size:clamp(44px,5vw,72px); font-weight:700; line-height:1; color:#fff; margin-bottom:64px; letter-spacing:-0.01em; }
+.s-h em { font-style:italic; color:var(--sage2); }
+
+/* ── SERVICIOS ── */
+#servicios { background:var(--deep); }
+.serv-inner { max-width:1200px; margin:0 auto; }
+.serv-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; }
+.sc {
+  background:var(--carbon); padding:44px 36px;
+  position:relative; overflow:hidden;
+  transition:all 0.5s cubic-bezier(0.16,1,0.3,1);
+  cursor:default;
+}
+.sc::before {
+  content:''; position:absolute; top:0; left:0; bottom:0; width:2px;
+  background:linear-gradient(to bottom, var(--sage), var(--rose));
+  transform:scaleY(0); transform-origin:top;
+  transition:transform 0.5s;
+}
+.sc::after {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse at 20% 80%, rgba(45,80,22,0.08) 0%, transparent 60%);
+  opacity:0; transition:opacity 0.5s;
+}
+.sc:hover { transform:translateY(-8px); box-shadow:0 28px 56px rgba(0,0,0,0.6); }
+.sc:hover::before { transform:scaleY(1); }
+.sc:hover::after { opacity:1; }
+.sc-n { font-family:'Playfair Display',serif; font-size:64px; font-weight:700; color:rgba(255,255,255,0.03); line-height:1; margin-bottom:16px; }
+.sc-icon { font-size:40px; margin-bottom:18px; display:block; }
+.sc h3 { font-family:'Playfair Display',serif; font-size:24px; font-weight:600; color:#fff; margin-bottom:12px; }
+.sc p { font-size:14px; color:var(--muted); line-height:1.8; margin-bottom:16px; }
+.sc-tag {
+  display:inline-block; font-size:9px; font-weight:500;
+  letter-spacing:0.15em; text-transform:uppercase;
+  padding:4px 12px; border:1px solid;
+}
+.sc-tag.green { color:var(--sage2); border-color:rgba(122,156,90,0.3); }
+.sc-tag.rose { color:var(--rose2); border-color:rgba(196,80,106,0.3); }
+.sc-tag.gold { color:var(--gold2); border-color:rgba(200,168,74,0.3); }
+
+/* ── IDENTIDAD ── */
+#identidad { background:var(--black); }
+.id-inner { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:100px; align-items:center; }
+.id-visual { position:relative; }
+.id-frame {
+  aspect-ratio:3/4; background:var(--carbon); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  position:relative; overflow:hidden;
+}
+.id-frame::before {
+  content:''; position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(45,80,22,0.2) 0%, transparent 55%),
+    radial-gradient(ellipse at 70% 80%, rgba(196,80,106,0.1) 0%, transparent 55%);
+}
+.id-big {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(80px,12vw,130px); font-style:italic; font-weight:700;
+  color:rgba(122,156,90,0.08); text-align:center; line-height:1.1;
+  position:relative; z-index:1;
+}
+.id-corner-tl, .id-corner-br {
+  position:absolute; width:32px; height:32px;
+  border-color:var(--sage);
+}
+.id-corner-tl { top:20px; left:20px; border-top:1px solid; border-left:1px solid; }
+.id-corner-br { bottom:20px; right:20px; border-bottom:1px solid; border-right:1px solid; }
+.id-pill {
+  position:absolute; bottom:36px; right:-28px;
+  background:var(--green); padding:20px 24px; z-index:2;
+}
+.ip-n { font-family:'Playfair Display',serif; font-size:36px; font-weight:700; color:#fff; line-height:1; }
+.ip-t { font-size:10px; color:rgba(255,255,255,0.6); text-transform:uppercase; letter-spacing:0.12em; margin-top:4px; }
+
+.id-content { }
+.id-desc { font-size:16px; color:var(--muted); line-height:1.9; margin-bottom:48px; }
+.id-qualities { display:flex; flex-direction:column; gap:2px; }
+.iq {
+  display:flex; align-items:flex-start; gap:20px;
+  background:var(--carbon); padding:24px 28px; border:1px solid transparent;
+  transition:all 0.4s; cursor:default;
+}
+.iq:hover { border-color:var(--border); background:var(--panel); transform:translateX(6px); }
+.iq-icon { font-size:28px; flex-shrink:0; margin-top:2px; }
+.iq h4 { font-family:'Playfair Display',serif; font-size:17px; font-weight:600; color:#fff; margin-bottom:4px; }
+.iq p { font-size:13px; color:var(--muted); line-height:1.6; }
+
+/* ── OCASIONES ── */
+#ocasiones { background:var(--carbon); }
+.oc-inner { max-width:1200px; margin:0 auto; }
+.oc-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:2px; }
+.oc {
+  background:var(--panel); padding:36px 28px;
+  border-bottom:2px solid transparent;
+  transition:all 0.4s; cursor:default;
+}
+.oc:hover { background:var(--carbon); border-bottom-color:var(--sage); transform:translateY(-6px); }
+.oc-icon { font-size:36px; margin-bottom:18px; display:block; }
+.oc h4 { font-family:'Playfair Display',serif; font-size:18px; font-weight:600; color:#fff; margin-bottom:8px; }
+.oc p { font-size:13px; color:var(--muted); line-height:1.7; }
+
+/* ── RESEÑAS ── */
+#resenas { background:var(--deep); }
+.res-inner { max-width:1200px; margin:0 auto; }
+.res-hero {
+  display:grid; grid-template-columns:auto 1fr; gap:60px; align-items:center;
+  padding:48px; background:var(--carbon); border:1px solid var(--border);
+  margin-bottom:4px;
+}
+.res-big {
+  font-family:'Playfair Display',serif; font-size:100px; font-weight:700;
+  background:linear-gradient(135deg,var(--sage),var(--sage2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  line-height:1;
+}
+.res-stars { color:var(--gold2); font-size:22px; letter-spacing:3px; margin-bottom:8px; }
+.res-count { font-size:15px; color:var(--muted); margin-bottom:8px; }
+.res-note { font-size:14px; color:rgba(216,212,200,0.5); line-height:1.75; max-width:500px; }
+
+.res-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; }
+.rc {
+  background:var(--carbon); padding:36px;
+  position:relative; overflow:hidden;
+  transition:all 0.4s;
+}
+.rc::before {
+  content:'"'; position:absolute; top:8px; right:16px;
+  font-family:'Playfair Display',serif; font-size:100px; font-weight:700;
+  color:rgba(122,156,90,0.06); line-height:1; pointer-events:none;
+}
+.rc:hover { background:var(--panel); transform:translateY(-4px); }
+.rc-stars { color:var(--gold2); font-size:12px; letter-spacing:2px; margin-bottom:14px; }
+.rc-text { font-family:'Playfair Display',serif; font-style:italic; font-size:15px; color:var(--text); line-height:1.8; margin-bottom:20px; }
+.rc-author { display:flex; align-items:center; gap:12px; }
+.rc-av {
+  width:36px; height:36px;
+  background:linear-gradient(135deg,var(--sage),var(--rose));
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Playfair Display',serif; font-size:14px; font-weight:700;
+  color:#fff; flex-shrink:0;
+}
+.rc-name { font-weight:500; font-size:13px; color:#fff; }
+.rc-meta { font-size:11px; color:var(--muted); }
+
+/* ── CONTACTO ── */
+#contacto { background:var(--black); }
+.cont-inner { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:100px; }
+
+.hor { margin-top:44px; }
+.h-row {
+  display:flex; justify-content:space-between; align-items:center;
+  padding:16px 0; border-bottom:1px solid var(--border);
+  transition:all 0.25s;
+}
+.h-row:hover { padding-left:10px; }
+.h-d { font-family:'Playfair Display',serif; font-size:17px; font-style:italic; color:#fff; }
+.h-t { font-size:13px; color:var(--muted); }
+.h-o { font-size:9px; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; color:#4ade80; background:rgba(74,222,128,0.1); padding:3px 10px; }
+.h-c { font-size:9px; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,100,100,0.8); background:rgba(255,100,100,0.08); padding:3px 10px; }
+
+.ci-list { margin-top:44px; display:flex; flex-direction:column; gap:2px; }
+.ci {
+  display:flex; align-items:center; gap:18px;
+  background:var(--carbon); border:1px solid var(--border);
+  padding:20px 24px; text-decoration:none; transition:all 0.35s;
+  position:relative; overflow:hidden;
+}
+.ci::after {
+  content:''; position:absolute;
+  bottom:0; left:0; right:0; height:1px;
+  background:var(--sage); transform:scaleX(0); transform-origin:left;
+  transition:transform 0.4s;
+}
+.ci:hover { border-color:rgba(122,156,90,0.25); transform:translateX(6px); }
+.ci:hover::after { transform:scaleX(1); }
+.ci-icon {
+  width:44px; height:44px;
+  background:rgba(122,156,90,0.1); border:1px solid rgba(122,156,90,0.2);
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; flex-shrink:0; transition:background 0.3s;
+}
+.ci:hover .ci-icon { background:rgba(122,156,90,0.18); }
+.ci-l { font-size:9px; font-weight:500; letter-spacing:0.18em; text-transform:uppercase; color:var(--sage2); margin-bottom:4px; }
+.ci-v { font-size:14px; font-weight:400; color:#fff; }
+
+/* Instagram */
+.ig {
+  display:flex; align-items:center; gap:16px;
+  background:linear-gradient(90deg,#833ab4,#fd1d1d,#fcb045);
+  padding:20px 24px; text-decoration:none; margin-top:2px;
+  transition:opacity 0.3s;
+}
+.ig:hover { opacity:0.85; }
+.ig-icon { font-size:24px; }
+.ig-txt { font-size:13px; color:#fff; font-weight:500; }
+.ig-handle { font-size:11px; color:rgba(255,255,255,0.65); margin-top:2px; }
+
+/* ── FOOTER ── */
+footer { background:var(--deep); border-top:1px solid var(--border); padding:64px 64px 32px; }
+.foot-inner { max-width:1200px; margin:0 auto; }
+.foot-top {
+  display:flex; justify-content:space-between; gap:48px; flex-wrap:wrap;
+  padding-bottom:48px; border-bottom:1px solid var(--border); margin-bottom:32px;
+}
+.foot-logo { font-family:'Playfair Display',serif; font-size:32px; font-style:italic; font-weight:400; color:#fff; margin-bottom:6px; }
+.foot-logo strong { font-style:normal; font-weight:700; color:var(--sage2); }
+.foot-sub { font-size:12px; color:var(--muted); letter-spacing:0.1em; margin-bottom:14px; }
+.foot-line { width:40px; height:1px; background:var(--sage); }
+.foot-col h4 { font-size:10px; font-weight:500; letter-spacing:0.25em; text-transform:uppercase; color:var(--sage2); margin-bottom:18px; }
+.foot-col ul { list-style:none; }
+.foot-col li { font-size:13px; color:var(--muted); margin-bottom:10px; transition:color 0.2s; cursor:pointer; }
+.foot-col li:hover { color:rgba(255,255,255,0.8); }
+.foot-bottom {
+  display:flex; justify-content:space-between; align-items:center;
+  flex-wrap:wrap; gap:16px; font-size:11px; color:rgba(255,255,255,0.2); letter-spacing:0.06em;
+}
+.foot-badges { display:flex; gap:8px; flex-wrap:wrap; }
+.fb { background:rgba(122,156,90,0.06); border:1px solid var(--border); color:rgba(122,156,90,0.5); font-size:10px; padding:4px 12px; letter-spacing:0.06em; }
+
+/* ── ANIMS ── */
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.reveal { opacity:0; transform:translateY(32px); transition:all 0.9s cubic-bezier(0.16,1,0.3,1); }
+.reveal.on { opacity:1; transform:translateY(0); }
+.reveal-r { opacity:0; transform:translateX(32px); transition:all 0.9s cubic-bezier(0.16,1,0.3,1); }
+.reveal-r.on { opacity:1; transform:translateX(0); }
+
+/* ── MOBILE ── */
+@media(max-width:768px){
+  nav{padding:16px 24px;} nav ul{display:none;}
+  #hero{grid-template-columns:1fr;} .hero-right{display:none;}
+  .hero-left{padding:110px 24px 60px;}
+  section{padding:80px 24px;}
+  .serv-grid,.oc-grid{grid-template-columns:1fr;}
+  .id-inner,.cont-inner{grid-template-columns:1fr;gap:56px;}
+  .res-hero{grid-template-columns:1fr;gap:24px;}
+  .res-grid{grid-template-columns:1fr;}
+  .foot-top{flex-direction:column;}
+  body{cursor:auto;} #cur,#cur-r{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-r"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-flowers">🌸</div>
+  <div class="loader-name">Nacho Flores</div>
+  <div class="loader-bar"><div class="loader-fill"></div></div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">
+    <em>Nacho</em> <strong>Flores</strong>
+    <span class="tagline">Floristería · Abrera</span>
+  </div>
+  <ul>
+    <li><a href="#servicios">Servicios</a></li>
+    <li><a href="#ocasiones">Ocasiones</a></li>
+    <li><a href="#resenas">Reseñas</a></li>
+    <li><a href="#contacto" class="nav-cta">Contactar</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <!-- Petals generated by JS -->
+  <div class="hero-left">
+    <div class="hero-eyebrow">
+      <div class="eyebrow-dot"></div>
+      <span class="eyebrow-txt">Floristería Premium · Abrera, Barcelona</span>
+    </div>
+    <h1 class="hero-title">
+      <span class="ht1">Nacho</span>
+      <span class="ht2">Flores</span>
+      <span class="ht3">Floristería</span>
+    </h1>
+    <p class="hero-sub">Donde cada flor cuenta una historia.<br>Arte floral hecho con pasión, creatividad<br>y un gusto exquisito por los detalles.</p>
+    <div class="hero-rating">
+      <span class="stars-lg">★★★★★</span>
+      <span class="rating-n">4,7</span>
+      <div>
+        <div style="color:#fff;font-size:13px;font-weight:400">Google My Business</div>
+        <div class="rating-detail">+107 reseñas verificadas</div>
+      </div>
+    </div>
+    <div class="hero-btns">
+      <a href="#contacto" class="btn-green"><span>🌸 Encargar ramo</span></a>
+      <a href="#servicios" class="btn-outline">Ver servicios</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hr-big">NF<br>🌺</div>
+    <div class="hr-badge">
+      <div class="hb-num">4,7</div>
+      <div class="hb-txt">Valoración media</div>
+    </div>
+    <div class="hr-badge2">
+      <div class="hb2-txt">Entrega</div>
+      <div class="hb2-val">Mismo día</div>
+    </div>
+  </div>
+  <div class="scroll-line-wrap">
+    <div class="scroll-ln"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee">
+  <div class="mq-track">
+    <span class="mq-item">Ramos de Novia</span><span class="mq-sep"> · </span>
+    <span class="mq-item">Arreglos Florales</span><span class="mq-sep"> · </span>
+    <span class="mq-item">Plantas de Interior</span><span class="mq-sep"> · </span>
+    <span class="mq-item">Centros de Mesa</span><span class="mq-sep"> · </span>
+    <span class="mq-item">Regalos de Empresa</span><span class="mq-sep"> · </span>
+    <span class="mq-item">Entrega el Mismo Día</span><span class="mq-sep"> · </span>
+    <span class="mq-item">Arte Floral Único</span><span class="mq-sep"> · </span>
+    <span class="mq-item">Flores Frescas</span><span class="mq-sep"> · </span>
+    <span class="mq-item">Ramos de Novia</span><span class="mq-sep"> · </span>
+    <span class="mq-item">Arreglos Florales</span><span class="mq-sep"> · </span>
+    <span class="mq-item">Plantas de Interior</span><span class="mq-sep"> · </span>
+    <span class="mq-item">Centros de Mesa</span><span class="mq-sep"> · </span>
+    <span class="mq-item">Regalos de Empresa</span><span class="mq-sep"> · </span>
+    <span class="mq-item">Entrega el Mismo Día</span><span class="mq-sep"> · </span>
+    <span class="mq-item">Arte Floral Único</span><span class="mq-sep"> · </span>
+    <span class="mq-item">Flores Frescas</span><span class="mq-sep"> · </span>
+  </div>
+</div>
+
+<!-- SERVICIOS -->
+<section id="servicios">
+  <div class="serv-inner">
+    <div class="reveal">
+      <div class="s-tag">Lo que ofrecemos</div>
+      <h2 class="s-h">Servicios <em>florales</em><br>para cada momento</h2>
+    </div>
+    <div class="serv-grid reveal">
+      <div class="sc">
+        <div class="sc-n">01</div>
+        <span class="sc-icon">💐</span>
+        <h3>Ramos Personalizados</h3>
+        <p>Cada ramo es una obra única. Nacho escucha tu idea y la convierte en un arreglo espectacular. Desde un cumpleaños hasta el ramo de novia más especial de tu vida.</p>
+        <span class="sc-tag green">Personalización total</span>
+      </div>
+      <div class="sc">
+        <div class="sc-n">02</div>
+        <span class="sc-icon">🌿</span>
+        <h3>Plantas & Decoración</h3>
+        <p>Plantas de interior y exterior seleccionadas con gusto exquisito. Objetos de decoración únicos y detalles de regalo que no encontrarás en ningún otro sitio.</p>
+        <span class="sc-tag green">Gran variedad</span>
+      </div>
+      <div class="sc">
+        <div class="sc-n">03</div>
+        <span class="sc-icon">💒</span>
+        <h3>Bodas & Eventos</h3>
+        <p>Especialistas en decoración floral para bodas civiles, comuniones y eventos. El ramo de novia perfecto nace de una conversación con Nacho.</p>
+        <span class="sc-tag rose">Eventos especiales</span>
+      </div>
+      <div class="sc">
+        <div class="sc-n">04</div>
+        <span class="sc-icon">🎁</span>
+        <h3>Regalos de Empresa</h3>
+        <p>Centros florales y cestas para regalar a clientes, empleados o en cualquier ocasión corporativa. Presentación impecable y entrega puntual garantizada.</p>
+        <span class="sc-tag gold">Corporativo</span>
+      </div>
+      <div class="sc">
+        <div class="sc-n">05</div>
+        <span class="sc-icon">🚚</span>
+        <h3>Entrega a Domicilio</h3>
+        <p>Entrega el mismo día para sorprender en el momento justo. Recogida en tienda o entrega a domicilio según lo que necesites. Rápido, fiable y con cariño.</p>
+        <span class="sc-tag green">Mismo día</span>
+      </div>
+      <div class="sc">
+        <div class="sc-n">06</div>
+        <span class="sc-icon">✨</span>
+        <h3>Asesoramiento Floral</h3>
+        <p>Nacho tiene un don especial para captar tu idea y transformarla en realidad. Su escaparate, renovado constantemente, es una obra de arte que para el tiempo.</p>
+        <span class="sc-tag gold">Don único</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IDENTIDAD -->
+<section id="identidad">
+  <div class="id-inner">
+    <div class="id-visual reveal">
+      <div class="id-frame">
+        <div class="id-corner-tl"></div>
+        <div class="id-corner-br"></div>
+        <div class="id-big">Nacho<br>🌸<br>Flores</div>
+      </div>
+      <div class="id-pill">
+        <div class="ip-n">+107</div>
+        <div class="ip-t">Reseñas 5★</div>
+      </div>
+    </div>
+    <div class="reveal-r">
+      <div class="s-tag">Por qué elegirnos</div>
+      <h2 class="s-h" style="margin-bottom:24px">Una floristería<br><em>diferente</em></h2>
+      <p class="id-desc">Los clientes lo dicen: Nacho Flores no es una floristería común. Es un lugar donde el arte floral se vive con pasión, donde el escaparate te para los pies cada vez que pasas, y donde cada visita es una experiencia memorable.</p>
+      <div class="id-qualities">
+        <div class="iq">
+          <span class="iq-icon">🎨</span>
+          <div>
+            <h4>Arte floral único</h4>
+            <p>Nacho tiene un don para crear arreglos que van más allá de lo convencional. Cada pieza es irrepetible.</p>
+          </div>
+        </div>
+        <div class="iq">
+          <span class="iq-icon">🪟</span>
+          <div>
+            <h4>Escaparate de ensueño</h4>
+            <p>El escaparate de Nacho Flores es reconocido en Abrera. Vale la pena pararse a mirarlo cada vez que pasas.</p>
+          </div>
+        </div>
+        <div class="iq">
+          <span class="iq-icon">💬</span>
+          <div>
+            <h4>Trato excepcional</h4>
+            <p>Asesoramiento personalizado y cercano. Te ayuda a encontrar exactamente lo que buscas, aunque no sepas cómo describirlo.</p>
+          </div>
+        </div>
+        <div class="iq">
+          <span class="iq-icon">🌱</span>
+          <div>
+            <h4>Plantas siempre sanas</h4>
+            <p>Las plantas de Nacho Flores son conocidas por su calidad y cuidado. Los clientes repiten porque sus plantas duran.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- OCASIONES -->
+<section id="ocasiones">
+  <div class="oc-inner">
+    <div class="reveal">
+      <div class="s-tag">Para cada momento</div>
+      <h2 class="s-h">Flores para <em>todas</em><br>las ocasiones</h2>
+    </div>
+    <div class="oc-grid reveal">
+      <div class="oc">
+        <span class="oc-icon">💍</span>
+        <h4>Bodas</h4>
+        <p>Ramos de novia, coronas, centros de mesa y decoración floral completa para tu día especial.</p>
+      </div>
+      <div class="oc">
+        <span class="oc-icon">🎂</span>
+        <h4>Cumpleaños</h4>
+        <p>Sorprende a quien quieres con un ramo personalizado. Con entrega el mismo día si lo necesitas.</p>
+      </div>
+      <div class="oc">
+        <span class="oc-icon">🏢</span>
+        <h4>Empresas</h4>
+        <p>Centros de regalo, cestas florales y arreglos para eventos corporativos. Imagen impecable garantizada.</p>
+      </div>
+      <div class="oc">
+        <span class="oc-icon">🕊️</span>
+        <h4>Momentos especiales</h4>
+        <p>San Valentín, Día de la Madre, aniversarios... Cada fecha merece flores de verdad.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESEÑAS -->
+<section id="resenas">
+  <div class="res-inner">
+    <div class="reveal">
+      <div class="s-tag">Lo que dicen los clientes</div>
+      <h2 class="s-h">Reseñas <em>reales</em></h2>
+    </div>
+    <div class="res-hero reveal">
+      <div class="res-big">4,7</div>
+      <div>
+        <div class="res-stars">★★★★★</div>
+        <div class="res-count">+107 reseñas verificadas · Google My Business</div>
+        <p class="res-note">Una de las floristerías mejor valoradas de la comarca. Los clientes destacan la creatividad de Nacho, la calidad de las flores y plantas, la decoración del local y el trato inmejorable y personalizado. Un negocio local de referencia en Abrera.</p>
+      </div>
+    </div>
+    <div class="res-grid reveal">
+      <div class="rc">
+        <div class="rc-stars">★★★★★</div>
+        <p class="rc-text">"Es una floristería preciosa. Diferente a las demás. Cuida los detalles como nadie. El escaparate es para quedarte un rato mirando cada vez que pasas."</p>
+        <div class="rc-author">
+          <div class="rc-av">A</div>
+          <div><div class="rc-name">Ana M.</div><div class="rc-meta">Google · Abrera</div></div>
+        </div>
+      </div>
+      <div class="rc">
+        <div class="rc-stars">★★★★★</div>
+        <p class="rc-text">"Encargué un sencillo ramo de novia para ceremonia civil y no podía ser más bonito. Nacho captó exactamente lo que quería. Trabajo excelente."</p>
+        <div class="rc-author">
+          <div class="rc-av">L</div>
+          <div><div class="rc-name">Laura P.</div><div class="rc-meta">Google · Novia</div></div>
+        </div>
+      </div>
+      <div class="rc">
+        <div class="rc-stars">★★★★★</div>
+        <p class="rc-text">"Vine a buscar un centro para un regalo de empresa y muy bien preparado. Recomendable. Trato inmejorable, personalizado y profesional al 100%."</p>
+        <div class="rc-author">
+          <div class="rc-av">J</div>
+          <div><div class="rc-name">Joan F.</div><div class="rc-meta">Google · Cliente empresa</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACTO -->
+<section id="contacto">
+  <div class="cont-inner">
+    <div class="reveal">
+      <div class="s-tag">Visítanos</div>
+      <h2 class="s-h">Contacto <em>y</em><br>horarios</h2>
+      <p style="font-size:15px;color:var(--muted);line-height:1.8;margin-bottom:8px">Puedes venir a la tienda, llamarnos o escribirnos por Instagram. Nacho responde rápido y con gusto te asesora para encontrar el arreglo perfecto.</p>
+      <div class="ci-list">
+        <a href="tel:937700851" class="ci">
+          <div class="ci-icon">📞</div>
+          <div><div class="ci-l">Teléfono</div><div class="ci-v">937 70 08 51</div></div>
+        </a>
+        <a href="https://maps.google.com/?q=Floristeria+Nacho+Flores+Abrera" target="_blank" class="ci">
+          <div class="ci-icon">📍</div>
+          <div><div class="ci-l">Dirección</div><div class="ci-v">Av. Generalitat 24 · 08630 Abrera, Barcelona</div></div>
+        </a>
+        <div class="ci">
+          <div class="ci-icon">🚚</div>
+          <div><div class="ci-l">Servicios</div><div class="ci-v">Tienda · Entrega a domicilio · Recogida en tienda</div></div>
+        </div>
+        <div class="ci">
+          <div class="ci-icon">💳</div>
+          <div><div class="ci-l">Pago</div><div class="ci-v">Tarjeta de crédito · Efectivo · Accesible silla de ruedas</div></div>
+        </div>
+        <a href="https://www.instagram.com/floristerianachoflores" target="_blank" class="ig">
+          <span class="ig-icon">📸</span>
+          <div>
+            <div class="ig-txt">Síguenos en Instagram</div>
+            <div class="ig-handle">@floristerianachoflores · 4.424 seguidores</div>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="reveal-r">
+      <div class="s-tag">Horario de apertura</div>
+      <h2 class="s-h" style="font-size:clamp(36px,4vw,52px)">Cuándo <em>abrimos</em></h2>
+      <div class="hor">
+        <div class="h-row"><span class="h-d">Lunes</span><span class="h-t">Cerrado</span><span class="h-c">Cerrado</span></div>
+        <div class="h-row"><span class="h-d">Martes</span><span class="h-t">10:00 – 13:30 / 17:00 – 19:00</span><span class="h-o">Abierto</span></div>
+        <div class="h-row"><span class="h-d">Miércoles</span><span class="h-t">10:00 – 13:30 / 17:00 – 19:00</span><span class="h-o">Abierto</span></div>
+        <div class="h-row"><span class="h-d">Jueves</span><span class="h-t">10:00 – 13:30 / 17:00 – 19:00</span><span class="h-o">Abierto</span></div>
+        <div class="h-row"><span class="h-d">Viernes</span><span class="h-t">10:00 – 13:30 / 17:00 – 19:00</span><span class="h-o">Abierto</span></div>
+        <div class="h-row"><span class="h-d">Sábado</span><span class="h-t">10:30 – 13:30</span><span class="h-o">Abierto</span></div>
+        <div class="h-row"><span class="h-d">Domingo</span><span class="h-t">10:00 – 13:30</span><span class="h-o">Abierto</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-inner">
+    <div class="foot-top">
+      <div>
+        <div class="foot-logo"><em>Nacho</em> <strong>Flores</strong></div>
+        <div class="foot-sub">FLORISTERÍA PREMIUM · ABRERA, BARCELONA</div>
+        <div class="foot-line"></div>
+      </div>
+      <div class="foot-col">
+        <h4>Servicios</h4>
+        <ul>
+          <li>Ramos Personalizados</li>
+          <li>Plantas & Decoración</li>
+          <li>Bodas & Eventos</li>
+          <li>Regalos de Empresa</li>
+          <li>Entrega a Domicilio</li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h4>Contacto</h4>
+        <ul>
+          <li>📞 937 70 08 51</li>
+          <li>📍 Av. Generalitat 24, Abrera</li>
+          <li>📸 @floristerianachoflores</li>
+          <li>⭐ 4,7 · +107 reseñas</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2025 Floristería Nacho Flores · Abrera, Barcelona</span>
+      <div class="foot-badges">
+        <span class="fb">🌸 Arte Floral</span>
+        <span class="fb">⭐ 4,7 Rating</span>
+        <span class="fb">🚚 Entrega Mismo Día</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Loader
+window.addEventListener('load',()=>setTimeout(()=>document.getElementById('loader').classList.add('out'),2400));
+
+// Cursor
+const cur=document.getElementById('cur'),cr=document.getElementById('cur-r');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function loop(){rx+=(mx-rx)*0.1;ry+=(my-ry)*0.1;cr.style.left=rx+'px';cr.style.top=ry+'px';requestAnimationFrame(loop);})();
+
+// Nav
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('sticky',scrollY>80));
+
+// Petals
+const petals=['🌸','🌺','🌷','🪷','🌼','🌻'];
+const hero=document.getElementById('hero');
+for(let i=0;i<18;i++){
+  const p=document.createElement('div');
+  p.className='petal';
+  p.textContent=petals[Math.floor(Math.random()*petals.length)];
+  p.style.cssText=`left:${Math.random()*100}%;top:0;font-size:${14+Math.random()*18}px;animation-duration:${8+Math.random()*12}s;animation-delay:${Math.random()*10}s;`;
+  hero.appendChild(p);
+}
+
+// Reveal
+const ro=new IntersectionObserver(es=>es.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('on'),i*100);ro.unobserve(e.target);}}),{threshold:0.1});
+document.querySelectorAll('.reveal,.reveal-r').forEach(el=>ro.observe(el));
+</script>
+</body>
+</html>
